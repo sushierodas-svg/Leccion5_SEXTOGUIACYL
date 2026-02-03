@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Los Medios de Comunicación</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background: #f0f8ff;
+        }
+
+        .contenedor {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pagina {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            padding: 60px 50px;
+            overflow-y: auto;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            background: white;
+        }
+
+        .pagina.activa {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 1;
+        }
+
+        .pagina::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .pagina::-webkit-scrollbar-track {
+            background: #f0f8ff;
+        }
+
+        .pagina::-webkit-scrollbar-thumb {
+            background: #db6015;
+            border-radius: 4px;
+        }
+
+        /* PORTADA */
+        .portada {
+            background: linear-gradient(135deg, #db6015 0%, #f7be00 100%);
+            color: white;
+            text-align: center;
+            justify-content: center !important;
+        }
+
+        .portada h1 {
+            font-size: 56px;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .portada-info {
+            font-size: 16px;
+            line-height: 1.8;
+            margin: 20px 0;
+            background: rgba(0,0,0,0.1);
+            padding: 20px 30px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        .icono-portada {
+            font-size: 100px;
+            margin: 30px 0;
+            animation: saltar 2s infinite;
+        }
+
+        @keyframes saltar {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .frase {
+            font-size: 20px;
+            font-style: italic;
+            margin-top: 30px;
+        }
+
+        /* TÍTULOS */
+        h2 {
+            color: #db6015;
+            font-size: 42px;
+            margin-bottom: 35px;
+            border-bottom: 5px solid #f7be00;
+            padding-bottom: 15px;
+        }
+
+        h3 {
+            color: #244b5a;
+            font-size: 22px;
+            margin: 25px 0 15px 0;
+        }
+
+        /* TEXTO */
+        p {
+            color: #333;
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        ul, ol {
+            margin-left: 35px;
+            margin-bottom: 20px;
+        }
+
+        li {
+            color: #333;
+            font-size: 15px;
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+
+        /* BOXES */
+        .objetivo {
+            background: #f0f8ff;
+            border-left: 5px solid #db6015;
+            padding: 15px 20px;
+            margin: 12px 0;
+            border-radius: 8px;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .objetivo:before {
+            content: "✓ ";
+            color: #db6015;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .pregunta {
+            background: #fff9e6;
+            border-left: 5px solid #f7be00;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-size: 15px;
+            color: #244b5a;
+            font-weight: 500;
+        }
+
+        .pregunta:before {
+            content: "💭 ";
+            margin-right: 10px;
+        }
+
+        .palabra-clave {
+            background: #244b5a;
+            color: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 5px solid #f7be00;
+        }
+
+        .palabra-titulo {
+            color: #f7be00;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .palabra-def {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* CONTENIDO CON IMAGEN */
+        .con-imagen {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+            margin: 30px 0;
+        }
+
+        .imagen-caja {
+            background: linear-gradient(135deg, #f7be00 0%, #db6015 100%);
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            color: white;
+            font-size: 70px;
+            min-height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ELEMENTOS EXPLORABLES */
+        .grid-elementos {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .elemento {
+            background: #f0f8ff;
+            border: 3px solid #db6015;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .elemento:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(219, 96, 21, 0.2);
+            background: #fff9e6;
+            border-color: #f7be00;
+        }
+
+        .elemento-icono {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .elemento-titulo {
+            color: #244b5a;
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .elemento-info {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.6;
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #db6015;
+        }
+
+        .elemento.abierto .elemento-info {
+            display: block;
+        }
+
+        /* ACTIVIDADES */
+        .pregunta-actividad {
+            background: #244b5a;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .opciones {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .opcion {
+            background: white;
+            border: 2px solid #ddd;
+            padding: 15px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .opcion:hover {
+            border-color: #db6015;
+            background: #f0f8ff;
+            transform: translateX(5px);
+        }
+
+        .opcion.seleccionado {
+            border-color: #db6015;
+            background: #f0f8ff;
+        }
+
+        .respuesta {
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+            border-left: 5px solid;
+            font-size: 15px;
+        }
+
+        .respuesta.correcta {
+            background: #e8f5e9;
+            border-left-color: #4caf50;
+            color: #2e7d32;
+            display: block;
+        }
+
+        .respuesta.correcta:before {
+            content: "✓ ";
+            font-weight: bold;
+            margin-right: 10px;
+            color: #4caf50;
+        }
+
+        .respuesta.incorrecta {
+            background: #ffebee;
+            border-left-color: #f44336;
+            color: #c62828;
+            display: block;
+        }
+
+        .respuesta.incorrecta:before {
+            content: "ℹ ";
+            font-weight: bold;
+            margin-right: 10px;
+            color: #f44336;
+        }
+
+        .boton {
+            background: linear-gradient(90deg, #db6015 0%, #f7be00 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            margin-top: 15px;
+            transition: all 0.3s;
+            display: none;
+        }
+
+        .boton.visible {
+            display: inline-block;
+        }
+
+        .boton:hover {
+            transform: scale(1.05);
+        }
+
+        /* CLASIFICACIÓN */
+        .dos-columnas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .columna {
+            background: #f0f8ff;
+            border: 3px dashed #db6015;
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 220px;
+        }
+
+        .columna-titulo {
+            background: linear-gradient(90deg, #db6015 0%, #f7be00 100%);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .items-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #244b5a;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            text-align: center;
+            color: #333;
+        }
+
+        .item:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .item.colocado {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        /* SITUACIÓN */
+        .situacion {
+            background: #fff9e6;
+            border-left: 5px solid #db6015;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .situacion-titulo {
+            color: #244b5a;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        /* REFLEXIÓN */
+        .reflexion {
+            background: #f0f8ff;
+            border: 3px solid #244b5a;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .reflexion-pregunta {
+            color: #244b5a;
+            font-weight: bold;
+            font-size: 17px;
+            margin: 20px 0;
+        }
+
+        .reflexion-espacio {
+            background: white;
+            border: 2px dashed #db6015;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 15px 0;
+            min-height: 80px;
+            color: #999;
+            font-style: italic;
+        }
+
+        /* CIERRE */
+        .cierre {
+            background: linear-gradient(135deg, #db6015 0%, #f7be00 100%);
+            color: white;
+            text-align: center;
+            justify-content: center !important;
+        }
+
+        .cierre h2 {
+            color: white;
+            border-bottom: 4px solid rgba(255,255,255,0.3);
+        }
+
+        .sello {
+            font-size: 120px;
+            margin: 30px 0;
+            animation: girar 2s ease-in-out;
+        }
+
+        @keyframes girar {
+            0% { transform: rotate(-10deg) scale(0.8); }
+            50% { transform: rotate(0) scale(1.1); }
+            100% { transform: rotate(10deg) scale(1); }
+        }
+
+        .mensaje-final {
+            font-size: 18px;
+            font-weight: 500;
+            line-height: 1.8;
+        }
+
+        /* NAVEGACIÓN */
+        .controles {
+            background: #244b5a;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: auto;
+        }
+
+        .flecha {
+            font-size: 50px;
+            cursor: pointer;
+            color: #f7be00;
+            user-select: none;
+            transition: all 0.3s;
+        }
+
+        .flecha:hover {
+            transform: scale(1.3);
+            filter: brightness(1.2);
+        }
+
+        .flecha.inactiva {
+            opacity: 0.3;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .flecha.inactiva:hover {
+            transform: none;
+            filter: none;
+        }
+
+        .progreso {
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .pagina {
+                padding: 40px 25px;
+            }
+
+            h2 {
+                font-size: 32px;
+            }
+
+            h3 {
+                font-size: 18px;
+            }
+
+            .con-imagen,
+            .dos-columnas,
+            .grid-elementos {
+                grid-template-columns: 1fr;
+            }
+
+            .portada h1 {
+                font-size: 36px;
+            }
+
+            .icono-portada {
+                font-size: 70px;
+            }
+
+            .flecha {
+                font-size: 36px;
+            }
+
+            .controles {
+                padding: 15px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <div class="pagina portada activa">
+            <h1>Los Medios de Comunicación</h1>
+            <div class="portada-info">
+                <strong>Materia:</strong> Comunicación y Lenguaje<br>
+                <strong>Grado:</strong> 6° Primaria<br>
+                <strong>Lección:</strong> 5
+            </div>
+            <div class="icono-portada">📡</div>
+            <div class="frase">"Conectando personas y compartiendo información"</div>
+        </div>
+
+        <div class="pagina">
+            <h2>Objetivos de Aprendizaje</h2>
+            <div class="objetivo">Identificar los diferentes tipos de medios de comunicación y su función en la sociedad</div>
+            <div class="objetivo">Comprender cómo los medios permiten compartir información y conectar personas</div>
+            <div class="objetivo">Reconocer la importancia del uso responsable de los medios de comunicación</div>
+        </div>
+
+        <div class="pagina">
+            <h2>Activación de Conocimientos Previos</h2>
+            <div class="pregunta">¿Cuáles son los medios de comunicación que usas a diario?</div>
+            <div class="pregunta">¿Cómo te enteras de las noticias o eventos importantes?</div>
+            <div class="pregunta">¿Cuál medio crees que es el más importante? ¿Por qué?</div>
+        </div>
+
+        <div class="pagina">
+            <h2>Palabras Clave</h2>
+            <div class="palabra-clave">
+                <div class="palabra-titulo">Medios de Comunicación</div>
+                <div class="palabra-def">Instrumentos, canales o plataformas que permiten transmitir información y mensajes a muchas personas de forma simultánea.</div>
+            </div>
+            <div class="palabra-clave">
+                <div class="palabra-titulo">Información</div>
+                <div class="palabra-def">Conjunto de datos, noticias o conocimientos que se comparten y transmiten a través de diferentes medios.</div>
+            </div>
+            <div class="palabra-clave">
+                <div class="palabra-titulo">Comunicación</div>
+                <div class="palabra-def">Proceso de intercambio de mensajes e ideas entre personas, grupos o comunidades.</div>
+            </div>
+        </div>
+
+        <div class="pagina">
+            <h2>¿Qué son los Medios de Comunicación?</h2>
+            <div class="con-imagen">
+                <div>
+                    <p>Los medios de comunicación son todos aquellos canales a través de los cuales las personas pueden informarse, entretenerse y conectar con otros.</p>
+                    <p><strong>Su función principal es:</strong></p>
+                    <ul>
+                        <li>Transmitir información importante</li>
+                        <li>Conectar personas en diferentes lugares</li>
+                        <li>Compartir conocimientos y experiencias</li>
+                        <li>Formar opiniones sobre temas de interés público</li>
+                        <li>Entretener y educar</li>
+                    </ul>
+                </div>
+                <div class="imagen-caja">🌍📺📰📻📱</div>
+            </div>
+        </div>
+
+        <div class="pagina">
+            <h2>Tipos de Medios de Comunicación</h2>
+            <h3>Medios Tradicionales</h3>
+            <ul>
+                <li><strong>Televisión:</strong> Transmite información, noticias y entretenimiento a través de imágenes y sonido</li>
+                <li><strong>Radio:</strong> Comunica mensajes únicamente con sonido, ideal para escuchar mientras se realiza otras actividades</li>
+                <li><strong>Prensa:</strong> Publica información escrita (periódicos y revistas), útil para profundizar en temas</li>
+            </ul>
+            <h3>Medios Digitales</h3>
+            <ul>
+                <li><strong>Internet:</strong> Permite acceder a información desde cualquier lugar del mundo instantáneamente</li>
+                <li><strong>Redes Sociales:</strong> Facilitan la comunicación entre personas y el compartir contenido</li>
+                <li><strong>Aplicaciones Móviles:</strong> Proporcionan información especializada y servicios de comunicación</li>
+            </ul>
+        </div>
+
+        <div class="pagina">
+            <h2>Explora los Medios de Comunicación</h2>
+            <p style="text-align: center; color: #666; margin-bottom: 20px; font-style: italic;">Haz clic en cada medio para explorar su información</p>
+            <div class="grid-elementos">
+                <div class="elemento" onclick="toggleElemento(this)">
+                    <div class="elemento-icono">📺</div>
+                    <div class="elemento-titulo">Televisión</div>
+                    <div class="elemento-info">Medio audiovisual que transmite programas informativos, series, películas y documentales. Ideal para ver noticias de último momento.</div>
+                </div>
+                <div class="elemento" onclick="toggleElemento(this)">
+                    <div class="elemento-icono">📻</div>
+                    <div class="elemento-titulo">Radio</div>
+                    <div class="elemento-info">Transmite únicamente por sonido. Es perfecta para escuchar música, noticias y programas mientras te desplazas.</div>
+                </div>
+                <div class="elemento" onclick="toggleElemento(this)">
+                    <div class="elemento-icono">📰</div>
+                    <div class="elemento-titulo">Periódicos</div>
+                    <div class="elemento-info">Publicaciones diarias con noticias detalladas, análisis y reportajes. Permite leer con profundidad.</div>
+                </div>
+                <div class="elemento" onclick="toggleElemento(this)">
+                    <div class="elemento-icono">📱</div>
+                    <div class="elemento-titulo">Internet/Redes</div>
+                    <div class="elemento-info">Permite acceso instantáneo a información mundial. Facilita la comunicación entre millones de personas.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pagina">
+            <h2>Actividad: Comprensión de Conceptos</h2>
+            <div class="pregunta-actividad">¿Cuál es la función principal de los medios de comunicación?</div>
+            <div class="opciones">
+                <div class="opcion" onclick="verificar(this, 'correcta', 'actividad1', 'Excelente, continuemos aprendiendo.')">A) Transmitir información, conectar personas y compartir conocimientos</div>
+                <div class="opcion" onclick="verificar(this, 'incorrecta', 'actividad1', 'Los medios tienen múltiples funciones, no solo una.')">B) Solo entretener a las personas</div>
+                <div class="opcion" onclick="verificar(this, 'incorrecta', 'actividad1', 'Los medios transmiten información de forma pública y masiva.')">C) Comunicarse en secreto entre personas</div>
+            </div>
+            <div class="respuesta" id="actividad1"></div>
+            <button class="boton" id="boton-actividad1" onclick="reintentar('actividad1')">Intentar de nuevo</button>
+        </div>
+
+        <div class="pagina">
+            <h2>Juego: Clasifica los Medios</h2>
+            <p style="text-align: center; color: #666; margin: 15px 0; font-style: italic;">Haz clic en cada medio para moverlo a la columna correcta</p>
+            
+            <div class="dos-columnas">
+                <div class="columna">
+                    <div class="columna-titulo">Medios Tradicionales</div>
+                    <div class="items-lista" id="col-tradicional"></div>
+                </div>
+                <div class="columna">
+                    <div class="columna-titulo">Medios Digitales</div>
+                    <div class="items-lista" id="col-digital"></div>
+                </div>
+            </div>
+
+            <p style="text-align: center; font-weight: bold; color: #244b5a; margin: 20px 0;">Ítems para clasificar:</p>
+            <div class="items-lista" id="items-sin-clasificar">
+                <div class="item" onclick="moverItem(this, 'tradicional')">📺 Televisión</div>
+                <div class="item" onclick="moverItem(this, 'digital')">📱 Instagram</div>
+                <div class="item" onclick="moverItem(this, 'tradicional')">📻 Radio</div>
+                <div class="item" onclick="moverItem(this, 'digital')">🌐 Sitios Web</div>
+                <div class="item" onclick="moverItem(this, 'tradicional')">📰 Periódico</div>
+                <div class="item" onclick="moverItem(this, 'digital')">💬 WhatsApp</div>
+            </div>
+
+            <div class="respuesta correcta" id="juego-respuesta" style="display: none; margin-top: 30px;">
+                ¡Excelente! Has clasificado correctamente todos los medios de comunicación.
+            </div>
+        </div>
+
+        <div class="pagina">
+            <h2>Aplicación Práctica</h2>
+            <div class="situacion">
+                <div class="situacion-titulo">📍 Situación: "Estudiante Conectado"</div>
+                <p>María es una estudiante de 6° grado. Cada mañana usa diferentes medios: ve las noticias en televisión mientras desayuna, escucha la radio en el camino a la escuela, durante el recreo consulta las redes sociales, y por la tarde lee un artículo en internet para su tarea.</p>
+                <div class="pregunta" style="margin-top: 20px;">¿Por qué crees que María utiliza diferentes medios de comunicación en su día? ¿Cuál crees que es el más importante para su educación?</div>
+            </div>
+        </div>
+
+        <div class="pagina">
+            <h2>Repaso Final</h2>
+            
+            <div style="margin: 20px 0;">
+                <div class="pregunta-actividad">1. ¿Cuáles son los medios tradicionales?</div>
+                <div class="opciones">
+                    <div class="opcion" onclick="verificar(this, 'correcta', 'repaso1', 'Correcto.')">A) Televisión, radio, periódicos y revistas</div>
+                    <div class="opcion" onclick="verificar(this, 'incorrecta', 'repaso1', 'Los medios digitales incluyen internet y redes sociales.')">B) Internet, redes sociales y aplicaciones móviles</div>
+                </div>
+                <div class="respuesta" id="repaso1"></div>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <div class="pregunta-actividad">2. ¿Cuál es una función importante de los medios?</div>
+                <div class="opciones">
+                    <div class="opcion" onclick="verificar(this, 'incorrecta', 'repaso2', 'Los medios tienen múltiples funciones.')">A) Solo divertir a las personas</div>
+                    <div class="opcion" onclick="verificar(this, 'correcta', 'repaso2', 'Correcto.')">B) Informar, conectar y compartir conocimiento</div>
+                </div>
+                <div class="respuesta" id="repaso2"></div>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <div class="pregunta-actividad">3. ¿Cuál es un medio digital?</div>
+                <div class="opciones">
+                    <div class="opcion" onclick="verificar(this, 'incorrecta', 'repaso3', 'Los periódicos son medios tradicionales.')">A) Periódico impreso</div>
+                    <div class="opcion" onclick="verificar(this, 'correcta', 'repaso3', 'Correcto.')">B) Redes sociales e internet</div>
+                    <div class="opcion" onclick="verificar(this, 'incorrecta', 'repaso3', 'La radio es un medio tradicional.')">C) Radio</div>
+                </div>
+                <div class="respuesta" id="repaso3"></div>
+            </div>
+        </div>
+
+        <div class="pagina">
+            <h2>Reflexión sobre tu Aprendizaje</h2>
+            <div class="reflexion">
+                <div class="reflexion-pregunta">🤔 ¿Qué aprendí hoy?</div>
+                <div class="reflexion-espacio">Reflexiona sobre los nuevos conocimientos adquiridos</div>
+                
+                <div class="reflexion-pregunta">⭐ ¿Cuál fue lo más importante?</div>
+                <div class="reflexion-espacio">¿Qué idea quedó más clara para ti?</div>
+                
+                <div class="reflexion-pregunta">🎯 ¿Para qué sirve?</div>
+                <div class="reflexion-espacio">¿Cómo puedes aplicar esto en tu vida diaria?</div>
+            </div>
+        </div>
+
+        <div class="pagina cierre">
+            <div class="sello">⭐</div>
+            <h2>¡Felicitaciones!</h2>
+            <div class="mensaje-final">
+                Has completado la lección sobre<br>
+                <strong>"Los Medios de Comunicación"</strong><br>
+                <br>
+                Ahora comprendes cómo los medios conectan<br>
+                a las personas y compartimos información
+            </div>
+        </div>
+
+        <div class="controles">
+            <span class="flecha" id="atras" onclick="anterior()">⬅️</span>
+            <span class="progreso"><span id="actual">1</span> / <span id="total">13</span></span>
+            <span class="flecha" id="adelante" onclick="siguiente()">➡️</span>
+        </div>
+    </div>
+
+    <script>
+        let pagina_actual = 0;
+        const paginas = document.querySelectorAll('.pagina');
+        const total = paginas.length;
+        document.getElementById('total').textContent = total;
+
+        function mostrar(num) {
+            paginas.forEach(p => p.classList.remove('activa'));
+            paginas[num].classList.add('activa');
+            document.getElementById('actual').textContent = num + 1;
+
+            document.getElementById('atras').classList.toggle('inactiva', num === 0);
+            document.getElementById('adelante').classList.toggle('inactiva', num === total - 1);
+        }
+
+        function siguiente() {
+            if (pagina_actual < total - 1) {
+                pagina_actual++;
+                mostrar(pagina_actual);
+            }
+        }
+
+        function anterior() {
+            if (pagina_actual > 0) {
+                pagina_actual--;
+                mostrar(pagina_actual);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') siguiente();
+            if (e.key === 'ArrowLeft') anterior();
+        });
+
+        function toggleElemento(el) {
+            el.classList.toggle('abierto');
+        }
+
+        function verificar(elemento, resultado, id, mensaje) {
+            elemento.classList.add('seleccionado');
+            const respuesta = document.getElementById(id);
+
+            if (resultado === 'correcta') {
+                respuesta.className = 'respuesta correcta';
+                respuesta.textContent = mensaje;
+            } else {
+                respuesta.className = 'respuesta incorrecta';
+                respuesta.textContent = mensaje;
+                document.getElementById('boton-' + id).classList.add('visible');
+            }
+
+            elemento.parentElement.querySelectorAll('.opcion').forEach(o => {
+                if (o !== elemento) o.style.pointerEvents = 'none';
+            });
+        }
+
+        function reintentar(id) {
+            document.getElementById(id).textContent = '';
+            document.getElementById(id).className = 'respuesta';
+            document.getElementById('boton-' + id).classList.remove('visible');
+            
+            const contenedor = document.getElementById(id).parentElement;
+            contenedor.querySelectorAll('.opcion').forEach(o => {
+                o.classList.remove('seleccionado');
+                o.style.pointerEvents = 'auto';
+            });
+        }
+
+        function moverItem(item, categoria) {
+            if (item.classList.contains('colocado')) return;
+
+            const destino = categoria === 'tradicional' ? 
+                document.getElementById('col-tradicional') : 
+                document.getElementById('col-digital');
+
+            const copia = document.createElement('div');
+            copia.className = 'item colocado';
+            copia.textContent = item.textContent;
+            destino.appendChild(copia);
+
+            item.classList.add('colocado');
+            item.style.opacity = '0.4';
+
+            const items = document.querySelectorAll('#items-sin-clasificar .item');
+            const todos = Array.from(items).every(i => i.classList.contains('colocado'));
+            if (todos) {
+                document.getElementById('juego-respuesta').style.display = 'block';
+            }
+        }
+
+        mostrar(0);
+    </script>
+</body>
+</html>
